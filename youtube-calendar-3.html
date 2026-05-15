@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>毬猫しゃこ — 配信スケジュール</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Hiragino Sans','Meiryo',sans-serif;background:#e8f5e9;color:#222;min-height:100vh;}
+#app{max-width:1100px;margin:0 auto;padding:1.5rem;}
+header{display:flex;align-items:center;gap:12px;margin-bottom:1.5rem;}
+header .sub{font-size:13px;color:#666;margin-top:2px;}
+.toolbar{display:flex;align-items:center;gap:8px;margin-bottom:1rem;flex-wrap:wrap;}
+.toolbar-left{display:flex;align-items:center;gap:8px;flex:1;}
+.toolbar-right{display:flex;align-items:center;gap:8px;}
+.btn{height:36px;padding:0 14px;font-size:13px;font-weight:500;border:1.5px solid #ff4d8d;border-radius:8px;background:#fff;color:#ff4d8d;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:background 0.1s;}
+.btn:hover{background:#fff0f5;}
+.btn:active{transform:scale(0.98);}
+.btn.active{background:#ff4d8d;color:#fff;}
+.month-label{font-size:17px;font-weight:700;min-width:110px;text-align:center;color:#333;}
+.status-bar{font-size:12px;color:#666;margin-bottom:10px;min-height:18px;display:flex;align-items:center;gap:7px;}
+.dot{width:7px;height:7px;border-radius:50%;background:#ccc;flex-shrink:0;}
+.dot.live{background:#4CAF50;animation:pulse 1.5s infinite;}
+.dot.error{background:#ff4d8d;}
+.dot.loading{background:#f0a500;animation:pulse 0.8s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.legend{display:flex;gap:12px;margin-bottom:10px;flex-wrap:wrap;}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:#666;}
+.legend-color{width:14px;height:14px;border-radius:3px;}
+.cal-header{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:3px;}
+.cal-dn{text-align:center;font-size:12px;font-weight:700;color:#ff4d8d;padding:6px 0;letter-spacing:.05em;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.cal-cell{min-height:115px;background:#fff;border:1.5px solid #ffb3d0;border-radius:8px;padding:6px;overflow:hidden;}
+.cal-cell.other{background:#f2faf2;border-color:#c8e6c9;}
+.cal-cell.today{border-color:#ff4d8d;border-width:2.5px;}
+.cal-date{font-size:12px;font-weight:600;color:#bbb;margin-bottom:4px;line-height:1;}
+.cal-cell:not(.other) .cal-date{color:#555;}
+.cal-cell.today .cal-date{background:#ff4d8d;color:#fff;width:21px;height:21px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;}
+.sat .cal-date{color:#4a90d9 !important;}
+.sun .cal-date{color:#ff4d8d !important;}
+.vcard{background:#fff5f9;border-radius:5px;padding:4px;margin-bottom:3px;border-left:3px solid #ff4d8d;}
+.vcard.mem{border-left-color:#9b59b6;background:#f9f5ff;}
+.vthumb{width:100%;aspect-ratio:16/9;border-radius:3px;object-fit:cover;display:block;background:#eee;}
+.vtime{font-size:10px;font-weight:700;color:#ff4d8d;margin:3px 0 2px;line-height:1;}
+.vcard.mem .vtime{color:#9b59b6;}
+.vtitle{color:#333;font-size:10px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.vbadge{display:inline-block;padding:1px 5px;border-radius:3px;font-size:9px;font-weight:700;margin-top:2px;}
+.vbadge.pub{background:#ffe0ed;color:#c0006a;}
+.vbadge.mem{background:#ede0ff;color:#6a00b0;}
+#list-view{display:none;}
+.lmonth{font-size:14px;font-weight:700;color:#ff4d8d;padding:8px 0;border-bottom:2px solid #ff4d8d;margin-bottom:8px;}
+.litem{display:flex;gap:12px;padding:10px;background:#fff;border:1.5px solid #ffb3d0;border-radius:8px;margin-bottom:6px;}
+.lthumb-wrap{width:120px;min-width:120px;}
+.lthumb{width:100%;aspect-ratio:16/9;border-radius:5px;object-fit:cover;background:#eee;display:block;}
+.ltime{font-size:11px;font-weight:700;color:#ff4d8d;margin-top:4px;text-align:center;}
+.linfo{flex:1;min-width:0;}
+.ldate{font-size:11px;color:#999;margin-bottom:3px;}
+.ltitle{font-size:14px;font-weight:500;color:#222;margin-bottom:5px;line-height:1.4;}
+.lbadge{display:inline-block;padding:3px 9px;border-radius:5px;font-size:11px;font-weight:700;}
+.lbadge.pub{background:#ffe0ed;color:#c0006a;}
+.lbadge.mem{background:#ede0ff;color:#6a00b0;}
+.empty{text-align:center;padding:3rem 0;font-size:13px;color:#aaa;}
+</style>
+</head>
+<body>
+<div id="app">
+
+<header>
+  <div style="width:44px;height:44px;background:#ff4d8d;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+    <svg width="22" height="16" viewBox="0 0 22 16"><rect width="22" height="16" rx="3" fill="white" fill-opacity="0.25"/><polygon points="8.5,3 8.5,13 17,8" fill="white"/></svg>
+  </div>
+  <div>
+    <div style="font-size:18px;font-weight:700;">毬猫しゃこ 配信スケジュール</div>
+    <div class="sub">@marineshako1209 — 公開予定カレンダー</div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="toolbar-left">
+    <button class="btn" onclick="changeMonth(-1)">◀</button>
+    <span class="month-label" id="mlabel"></span>
+    <button class="btn" onclick="changeMonth(1)">▶</button>
+    <button class="btn" onclick="goToday()">📅 今月</button>
+  </div>
+  <div class="toolbar-right">
+    <button class="btn" id="btn-refresh" onclick="fetchData()">🔄 更新</button>
+    <button class="btn active" id="btn-cal" onclick="setView('cal')">🗓 カレンダー</button>
+    <button class="btn" id="btn-list" onclick="setView('list')">📋 リスト</button>
+  </div>
+</div>
+
+<div class="status-bar"><span class="dot loading" id="dot"></span><span id="stxt">データを取得中...</span></div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-color" style="background:#ffe0ed;border-left:3px solid #ff4d8d;"></div>全体公開</div>
+  <div class="legend-item"><div class="legend-color" style="background:#ede0ff;border-left:3px solid #9b59b6;"></div>メンバー限定</div>
+</div>
+
+<div id="cal-view">
+  <div class="cal-header">
+    <div class="cal-dn">月</div><div class="cal-dn">火</div><div class="cal-dn">水</div>
+    <div class="cal-dn">木</div><div class="cal-dn">金</div>
+    <div class="cal-dn" style="color:#4a90d9;">土</div>
+    <div class="cal-dn" style="color:#ff4d8d;">日</div>
+  </div>
+  <div class="cal-grid" id="grid"></div>
+</div>
+<div id="list-view"></div>
+
+</div>
+<script>
+const API_KEY='AIzaSyDHQlKJzuodH95NVaNJb_TmCiG3qTEpqz4';
+const CH_ID='UClpN0uUGQ3DlsXNAsHDQA9g';
+
+let yr,mo,vids=[],view='cal',timer=null;
+const DOW=['日','月','火','水','木','金','土'];
+
+function init(){
+  const n=new Date();yr=n.getFullYear();mo=n.getMonth();
+  updateLabel();fetchData();
+}
+function updateLabel(){document.getElementById('mlabel').textContent=`${yr}年${mo+1}月`;}
+function changeMonth(d){mo+=d;if(mo<0){mo=11;yr--;}if(mo>11){mo=0;yr++;}updateLabel();view==='cal'?renderCal():renderList();}
+function goToday(){const n=new Date();yr=n.getFullYear();mo=n.getMonth();updateLabel();view==='cal'?renderCal():renderList();}
+function setView(v){
+  view=v;
+  document.getElementById('cal-view').style.display=v==='cal'?'block':'none';
+  document.getElementById('list-view').style.display=v==='list'?'block':'none';
+  document.getElementById('btn-cal').classList.toggle('active',v==='cal');
+  document.getElementById('btn-list').classList.toggle('active',v==='list');
+  v==='cal'?renderCal():renderList();
+}
+function formatTime(s){const d=new Date(s);return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;}
+function formatDateTime(s){const d=new Date(s);return `${d.getMonth()+1}月${d.getDate()}日（${DOW[d.getDay()]}）${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;}
+function vidsForDate(ds){
+  return vids.filter(v=>{
+    const d=new Date(v.scheduled||v.published);
+    const[y,m,dd]=ds.split('-').map(Number);
+    return d.getFullYear()===y&&d.getMonth()+1===m&&d.getDate()===dd;
+  });
+}
+function vidsForMonth(y,m){
+  return vids.filter(v=>{
+    const d=new Date(v.scheduled||v.published);
+    return d.getFullYear()===y&&d.getMonth()===m;
+  }).sort((a,b)=>new Date(a.scheduled||a.published)-new Date(b.scheduled||b.published));
+}
+function renderCal(){
+  const grid=document.getElementById('grid');
+  const first=new Date(yr,mo,1),last=new Date(yr,mo+1,0),today=new Date();
+  let sd=first.getDay();sd=sd===0?6:sd-1;
+  const cells=[];
+  for(let i=0;i<sd;i++)cells.push({d:new Date(yr,mo,1-(sd-i)),thisM:false});
+  for(let i=1;i<=last.getDate();i++)cells.push({d:new Date(yr,mo,i),thisM:true});
+  const rem=7-(cells.length%7);
+  if(rem<7)for(let i=1;i<=rem;i++)cells.push({d:new Date(yr,mo+1,i),thisM:false});
+  grid.innerHTML=cells.map(c=>{
+    const y=c.d.getFullYear(),m=c.d.getMonth()+1,d=c.d.getDate();
+    const ds=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const cv=vidsForDate(ds);
+    const isT=today.getFullYear()===y&&today.getMonth()+1===m&&today.getDate()===d;
+    const dow=c.d.getDay();
+    const cls=['cal-cell',!c.thisM?'other':'',isT?'today':'',dow===6?'sat':dow===0?'sun':''].filter(Boolean).join(' ');
+    const cards=cv.map(v=>{
+      const mem=v.members;
+      const th=v.thumb?`<img class="vthumb" src="${v.thumb}" alt="" loading="lazy">`:'';
+      return `<div class="vcard${mem?' mem':''}">${th}<div class="vtime">🕐 ${formatTime(v.scheduled||v.published)}</div><div class="vtitle">${v.title}</div><span class="vbadge${mem?' mem':' pub'}">${mem?'メンバー':'全体'}</span></div>`;
+    }).join('');
+    return `<div class="${cls}"><div class="cal-date">${d}</div>${cards}</div>`;
+  }).join('');
+}
+function renderList(){
+  const el=document.getElementById('list-view');
+  const mv=vidsForMonth(yr,mo);
+  if(mv.length===0){el.innerHTML='<div class="empty">この月の予定はありません</div>';return;}
+  el.innerHTML=`<div class="lmonth">${yr}年${mo+1}月 — ${mv.length}件</div>`+mv.map(v=>{
+    const mem=v.members;
+    const th=v.thumb?`<img class="lthumb" src="${v.thumb}" alt="">`:`<div class="lthumb"></div>`;
+    return `<div class="litem"><div class="lthumb-wrap">${th}<div class="ltime">🕐 ${formatTime(v.scheduled||v.published)}</div></div><div class="linfo"><div class="ldate">📅 ${formatDateTime(v.scheduled||v.published)}</div><div class="ltitle">${v.title}</div><span class="lbadge${mem?' mem':' pub'}">${mem?'👥 メンバー限定':'🌐 全体公開'}</span></div></div>`;
+  }).join('');
+}
+function setStatus(s,t){
+  document.getElementById('dot').className='dot'+(s==='live'?' live':s==='error'?' error':s==='loading'?' loading':'');
+  document.getElementById('stxt').textContent=t;
+}
+async function fetchData(){
+  setStatus('loading','データを取得中...');
+  try{
+    const base='https://www.googleapis.com/youtube/v3';
+    const r1=await fetch(`${base}/search?part=id,snippet&channelId=${CH_ID}&type=video&eventType=upcoming&maxResults=50&key=${API_KEY}`);
+    const d1=await r1.json();
+    if(d1.error)throw new Error(d1.error.message);
+    const ids1=(d1.items||[]).map(i=>i.id.videoId).filter(Boolean);
+    const r2=await fetch(`${base}/search?part=id,snippet&channelId=${CH_ID}&type=video&order=date&maxResults=50&key=${API_KEY}`);
+    const d2=await r2.json();
+    const ids2=(d2.items||[]).map(i=>i.id.videoId).filter(Boolean);
+    const allIds=[...new Set([...ids1,...ids2])];
+    let processed=[];
+    if(allIds.length>0){
+      const r3=await fetch(`${base}/videos?part=snippet,liveStreamingDetails,status&id=${allIds.join(',')}&key=${API_KEY}`);
+      const d3=await r3.json();
+      if(d3.error)throw new Error(d3.error.message);
+      const now=new Date();
+      processed=(d3.items||[]).filter(v=>{
+        const s=v.liveStreamingDetails?.scheduledStartTime||v.snippet.publishedAt;
+        return new Date(s)>now;
+      }).map(v=>({
+        id:v.id,title:v.snippet.title,
+        thumb:v.snippet.thumbnails?.medium?.url||'',
+        published:v.snippet.publishedAt,
+        scheduled:v.liveStreamingDetails?.scheduledStartTime||v.snippet.publishedAt,
+        members:v.status?.privacyStatus==='unlisted',
+      }));
+    }
+    vids=processed;
+    setStatus('live',`${vids.length}件の予定を取得 — 1分ごとに自動更新`);
+    view==='cal'?renderCal():renderList();
+    if(timer)clearInterval(timer);
+    timer=setInterval(fetchData,60000);
+  }catch(e){
+    setStatus('error','エラー: '+e.message);
+  }
+}
+init();
+</script>
+</body>
+</html>
